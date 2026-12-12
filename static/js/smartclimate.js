@@ -983,6 +983,65 @@
         });
     }
 
+    // ------------------------------------------------------------------
+    // Zigbee mesh tree
+    // ------------------------------------------------------------------
+    function renderZigbeeTreeCard(zigbeeTree) {
+        function renderNodes(nodes, depth = 0) {
+            return h('ul', {
+                class: depth === 0 ? 'zigbee-tree' : '',
+            }, nodes.map((node) => {
+                const isCoordinator = depth === 0;
+                const iconName = node.category === 'repeaters'
+                    ? CATEGORY_ICONS['repeaters']
+                    : (CATEGORY_ICONS[node.category] || CATEGORY_ICONS['radiator_thermostats']);
+
+                // Kompakte Signalstärke: native icon('wifi') Funktion + Prozentwert
+                let signalEl = '';
+                if (node.signalStrength !== undefined && node.signalStrength !== null) {
+                    const tone = node.signalStrength >= 70 ? 'ok' : node.signalStrength >= 40 ? 'warn' : 'error';
+                    const colorVar = tone === 'ok' ? 'var(--vc-ok, #22c55e)' : tone === 'warn' ? 'var(--vc-warn, #f59e0b)' : 'var(--vc-error, #ef4444)';
+
+                    const wifiIcon = icon('wifi');
+                    wifiIcon.style.width = '15px';
+                    wifiIcon.style.height = '15px';
+                    wifiIcon.style.flexShrink = '0';
+
+                    signalEl = h('div', {
+                        style: `display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; font-size: 0.85rem; font-weight: 500; color: ${colorVar};`,
+                        title: `Signalstärke (LQI): ${node.signalStrength}%`,
+                    },
+                        wifiIcon,
+                        h('span', { text: `${node.signalStrength}%` })
+                    );
+                }
+
+                const row = h('div', {
+                    class: 'vc-row',
+                    style: 'display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.38rem 0.15rem; min-height: 2.3rem;',
+                },
+                    h('div', { style: 'display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1;' },
+                        !isCoordinator ? icon(iconName) : '',
+                        h('div', {
+                            class: 'vc-row__title',
+                            style: 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
+                            title: node.name,
+                            text: node.name,
+                        })
+                    ),
+                    signalEl
+                );
+
+                return h('li', {},
+                    row,
+                    node.children && node.children.length ? renderNodes(node.children, depth + 1) : ''
+                );
+            }));
+        }
+
+        return h('div', { class: 'vc-card rm-list zigbee-tree-card' }, renderNodes(zigbeeTree));
+    }
+
     function renderSmartClimateDevices(devicesData, roomsData, roomsError) {
         const contentDiv = $('smartclimateContent');
         const categories = ((devicesData && devicesData.categories) || []).filter((category) => category.devices && category.devices.length);
@@ -1057,6 +1116,19 @@
                     h('div', { class: 'vc-rows' }, category.devices.map((device) => renderDeviceRow(device, showGateway))))))));
         }
 
+        // Zigbee-Mesh-Topologie (Treeview)
+        const zigbeeTree = (devicesData && devicesData.zigbeeTree) || [];
+        if (zigbeeTree.length && !anchors.some((a) => a.id === 'rm-sec-zigbee-tree')) {
+            add('rm-sec-zigbee-tree', 'Zigbee-Netzwerk', section(
+                'rm-sec-zigbee-tree',
+                'Zigbee-Netzwerk',
+                CATEGORY_ICONS['repeaters'],
+                null,
+                'Mesh-Topologie',
+                renderZigbeeTreeCard(zigbeeTree)
+            ));
+        }
+        
         contentDiv.textContent = '';
         contentDiv.append(...parts);
         renderLamps(rooms, devices);
