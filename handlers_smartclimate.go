@@ -32,11 +32,25 @@ type SmartClimateCategory struct {
 	Devices []SmartClimateDevice `json:"devices"`
 }
 
+// ZigbeeTreeNode represents a node in the Zigbee device tree
+type ZigbeeTreeNode struct {
+	ID             string            `json:"id"`
+	DeviceID       string            `json:"deviceId"`
+	Name           string            `json:"name"`
+	ModelID        string            `json:"modelId,omitempty"`
+	Category       string            `json:"category,omitempty"`
+	ParentID       string            `json:"parentId,omitempty"`
+	SignalStrength *int              `json:"signalStrength,omitempty"`
+	Battery        *int              `json:"battery,omitempty"`
+	Children       []*ZigbeeTreeNode `json:"children,omitempty"`
+}
+
 // SmartClimateDashboardResponse is the response for the SmartClimate dashboard
 type SmartClimateDashboardResponse struct {
 	InstallationID string                 `json:"installationId"`
 	Description    string                 `json:"description"`
 	Categories     []SmartClimateCategory `json:"categories"`
+	ZigbeeTree     []*ZigbeeTreeNode      `json:"zigbeeTree,omitempty"`
 }
 
 // categorizeDevice determines the category based on device type and model
@@ -232,6 +246,10 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 	// Map to collect devices by category
 	categoriesMap := make(map[string][]SmartClimateDevice)
 
+	//Map to collect Zigbee devices by ID for tree building
+	zigbeeNodes := make(map[string]*ZigbeeTreeNode)
+	rootCoordinatorName := "Steuereinheit" // Default name if not found
+
 	// Iterate through all accounts to find devices
 	for _, account := range activeAccounts {
 		token, err := ensureAccountAuthenticated(account)
@@ -249,6 +267,16 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 		// Iterate through all gateways and devices
 		for _, gateway := range installation.Gateways {
 			for _, device := range gateway.Devices {
+				// Save name of root coordinator (deviceid "0") for Zigbee tree
+				if device.DeviceID == "0" && device.ModelID != "" && strings.Contains(device.ModelID, "HEMS") {
+					rootCoordinatorName = device.ModelID
+					devKey := fmt.Sprintf("%s:%s:%s", installationID, gateway.Serial, device.DeviceID)
+					if account.DeviceSettings != nil {
+						if settings, ok := account.DeviceSettings[devKey]; ok && settings.Name != "" {
+							rootCoordinatorName = settings.Name
+						}
+					}
+				}
 				// Categorize device
 				category := categorizeDevice(device.DeviceType, device.ModelID)
 				if category == "" {
@@ -312,6 +340,29 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 
+				var zigbeeID string
+				var zigbeeParentID string
+				for _, f := range features.RawFeatures {
+					if f.Feature == "device.identification" {
+						for _, key := range []string{"value", "id"} {
+							if prop, ok := f.Properties[key].(map[string]interface{}); ok {
+								if val, ok := prop["value"].(string); ok && val != "" {
+									zigbeeID = val
+								}
+							}
+						}
+					}
+					if f.Feature == "device.zigbee.parent.id" {
+						for _, key := range []string{"value", "id"} {
+							if prop, ok := f.Properties[key].(map[string]interface{}); ok {
+								if val, ok := prop["value"].(string); ok && val != "" {
+									zigbeeParentID = val
+								}
+							}
+						}
+					}
+				}
+
 				// Extract relevant features
 				extractedFeatures := extractSmartClimateFeatures(features.RawFeatures)
 
@@ -348,7 +399,48 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 				}
 
 				categoriesMap[category] = append(categoriesMap[category], scDevice)
+
+				// Add to Zigbee tree nodes
+				// Clean Zigbee IDs by removing "zigbee-" prefix if present
+				cleanZigbeeID := strings.TrimPrefix(zigbeeID, "zigbee-")
+				if cleanZigbeeID == "" {
+					cleanZigbeeID = strings.TrimPrefix(device.DeviceID, "zigbee-")
+				}
+				cleanParentID := strings.TrimPrefix(zigbeeParentID, "zigbee-")
+
+				// Skip if both IDs are empty (not a Zigbee device)
+				if zigbeeID == "" && cleanParentID == "" {
+					continue
+				}
+
+				// Check for duplicates: if a node with the same Zigbee ID already exists, or if a node with the same name and parent ID exists, skip adding it
+				isDuplicate := false
+				if _, exists := zigbeeNodes[cleanZigbeeID]; exists {
+					isDuplicate = true
+				} else {
+					for _, existing := range zigbeeNodes {
+						if existing.Name == deviceName && existing.ParentID == cleanParentID {
+							isDuplicate = true
+							break
+						}
+					}
+				}
+
+				// Create or update ZigbeeTreeNode
+				if !isDuplicate {
+					zigbeeNodes[cleanZigbeeID] = &ZigbeeTreeNode{
+						ID:             cleanZigbeeID,
+						DeviceID:       device.DeviceID,
+						Name:           deviceName,
+						ModelID:        device.ModelID,
+						Category:       category,
+						ParentID:       cleanParentID,
+						SignalStrength: signalStrength,
+						Battery:        batteryLevel,
+					}
+				}
 			}
+			//break // Stop after the first matching installation
 		}
 	}
 
@@ -394,10 +486,62 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Build Zigbee tree from nodes
+	var zigbeeRoots []*ZigbeeTreeNode
+	for _, node := range zigbeeNodes {
+		if node.ParentID == "" {
+			zigbeeRoots = append(zigbeeRoots, node)
+			continue
+		}
+		parent, exists := zigbeeNodes[node.ParentID]
+		if !exists {
+			// If parent does not exist, create a placeholder for the root coordinator
+			parent = &ZigbeeTreeNode{
+				ID:      node.ParentID,
+				Name:    fmt.Sprintf("%s (Koordinator)", rootCoordinatorName),
+				ModelID: rootCoordinatorName,
+			}
+			zigbeeNodes[node.ParentID] = parent
+			zigbeeRoots = append(zigbeeRoots, parent)
+		}
+		// Check if the child is already added to avoid duplicates
+		alreadyChild := false
+		for _, child := range parent.Children {
+			if child.ID == node.ID {
+				alreadyChild = true
+				break
+			}
+		}
+		if !alreadyChild {
+			parent.Children = append(parent.Children, node)
+		}
+
+	}
+
+	// Sort Zigbee tree nodes alphabetically by Name, with repeaters at the top
+	var sortTree func(nodes []*ZigbeeTreeNode)
+	sortTree = func(nodes []*ZigbeeTreeNode) {
+		sort.SliceStable(nodes, func(i, j int) bool {
+			isRepI := nodes[i].Category == "repeaters"
+			isRepJ := nodes[j].Category == "repeaters"
+			if isRepI != isRepJ {
+				return isRepJ // false kommt vor true -> Repeater wandern ans Ende der Ebene!
+			}
+			return strings.ToLower(nodes[i].Name) < strings.ToLower(nodes[j].Name)
+		})
+		for _, n := range nodes {
+			if len(n.Children) > 0 {
+				sortTree(n.Children)
+			}
+		}
+	}
+	sortTree(zigbeeRoots)
+
 	response := SmartClimateDashboardResponse{
 		InstallationID: installationID,
 		Description:    installDesc,
 		Categories:     categories,
+		ZigbeeTree:     zigbeeRoots,
 	}
 
 	w.Header().Set("Content-Type", "application/json")

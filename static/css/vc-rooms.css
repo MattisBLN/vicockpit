@@ -112,6 +112,72 @@
 
 .rm-valve__value.is-missing { color: var(--color-text-disabled); }
 
+/* --- Compact Zigbee-Treeview  --------------------------------------------------------- */
+.zigbee-tree-card {
+    padding: 0.75rem 1rem;
+    max-width: calc(50% - 0.5rem);
+}
+
+.zigbee-tree,
+.zigbee-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.zigbee-tree ul {
+    margin-left: 1.05rem;
+}
+
+.zigbee-tree li {
+    position: relative;
+    padding-left: 1.15rem;
+}
+
+
+.zigbee-tree ul > li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-left: 1.5px solid var(--vc-border, rgba(128, 128, 128, 0.35));
+}
+
+.zigbee-tree ul > li:last-child::before {
+    bottom: auto;
+    height: 1.15rem;
+}
+
+.zigbee-tree ul > li::after {
+    content: "";
+    position: absolute;
+    top: 1.15rem;
+    left: 0;
+    width: 0.85rem;
+    border-top: 1.5px solid var(--vc-border, rgba(128, 128, 128, 0.35));
+}
+
+.zigbee-tree > li {
+    padding-left: 0;
+}
+
+@media (max-width: 900px) {
+    .zigbee-tree-card {
+        max-width: 100%;
+        padding: 0.6rem 0.75rem;
+    }
+    .zigbee-tree ul {
+        margin-left: 0.75rem;
+    }
+    .zigbee-tree li {
+        padding-left: 0.85rem;
+    }
+    .zigbee-tree ul > li::after {
+        width: 0.65rem;
+    }
+}
+
 /* --- Foot of a card: controls, then battery and radio --------------------------------- */
 
 .rm-card__foot {
