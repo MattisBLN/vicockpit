@@ -488,23 +488,30 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Build Zigbee tree from nodes
 	var zigbeeRoots []*ZigbeeTreeNode
+	coordinators := make(map[string]*ZigbeeTreeNode)
+
 	for _, node := range zigbeeNodes {
 		if node.ParentID == "" {
-			zigbeeRoots = append(zigbeeRoots, node)
 			continue
 		}
+
+		// 1. Prüfen, ob der Parent ein anderes Zigbee-Gerät (Repeater) ist
 		parent, exists := zigbeeNodes[node.ParentID]
 		if !exists {
-			// If parent does not exist, create a placeholder for the root coordinator
-			parent = &ZigbeeTreeNode{
-				ID:      node.ParentID,
-				Name:    fmt.Sprintf("%s (Koordinator)", rootCoordinatorName),
-				ModelID: rootCoordinatorName,
+			// 2. Falls nicht, in der separaten Koordinator-Map nachsehen oder neu anlegen
+			parent, exists = coordinators[node.ParentID]
+			if !exists {
+				parent = &ZigbeeTreeNode{
+					ID:      node.ParentID,
+					Name:    fmt.Sprintf("%s (Koordinator)", rootCoordinatorName),
+					ModelID: rootCoordinatorName,
+				}
+				coordinators[node.ParentID] = parent
+				zigbeeRoots = append(zigbeeRoots, parent)
 			}
-			zigbeeNodes[node.ParentID] = parent
-			zigbeeRoots = append(zigbeeRoots, parent)
 		}
-		// Check if the child is already added to avoid duplicates
+
+		// Doppeltes Einhängen unter demselben Parent verhindern
 		alreadyChild := false
 		for _, child := range parent.Children {
 			if child.ID == node.ID {
@@ -515,7 +522,6 @@ func smartClimateDevicesHandler(w http.ResponseWriter, r *http.Request) {
 		if !alreadyChild {
 			parent.Children = append(parent.Children, node)
 		}
-
 	}
 
 	// Sort Zigbee tree nodes alphabetically by Name, with repeaters at the top
