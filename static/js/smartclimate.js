@@ -999,7 +999,7 @@
                 // Kompakte Signalstärke: native icon('wifi') Funktion + Prozentwert
                 let signalEl = '';
                 if (node.signalStrength !== undefined && node.signalStrength !== null) {
-                    const tone = node.signalStrength >= 70 ? 'ok' : node.signalStrength >= 30 ? 'warn' : 'error';
+                    const tone = node.signalStrength >= 60 ? 'ok' : node.signalStrength >= SIGNAL_WEAK ? 'warn' : 'error';
                     const colorVar = tone === 'ok' ? 'var(--vc-ok, #22c55e)' : tone === 'warn' ? 'var(--vc-warn, #f59e0b)' : 'var(--vc-error, #ef4444)';
 
                     const wifiIcon = icon('wifi');
