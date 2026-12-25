@@ -156,17 +156,17 @@ const CHART_FIELDS = {
     'compressor_active': { label: 'Kompressor aktiv', name: 'Kompressor', axis: 1, color: 6, step: true },
     // The outdoor unit defrosts: the refrigerant circuit runs reversed and cools the heating water (#333)
     'defrosting': { label: 'Abtauen', name: 'Abtauen', axis: 1, color: 1, dash: 'dashed', step: true },
-    'compressor_speed': { label: 'Kompressor Drehzahl', name: 'Drehzahl', axis: 2, color: 5, dash: 'longdash' },
-    'compressor_speed_setpoint': { label: 'Kompressor Drehzahl soll', name: 'Drehzahl soll', axis: 2, color: 5, dash: 'dotted', step: true },
-    'compressor_current': { label: 'Kompressor Strom', name: 'Strom', axis: 2, color: 7, dash: 'dashdotdot' },
-    'compressor_pressure': { label: 'Kompressor Druck', name: 'Druck', axis: 2, color: 3, dash: 'dashdotdot' },
+    'compressor_speed': { label: 'Kompressor Drehzahl', name: 'Drehzahl', axis: 2, color: 5, dash: 'longdash', unit: () => compressorSpeedUnit().unit },
+    'compressor_speed_setpoint': { label: 'Kompressor Drehzahl soll', name: 'Drehzahl soll', axis: 2, color: 5, dash: 'dotted', step: true, unit: () => compressorSpeedUnit().unit },
+    'compressor_current': { label: 'Kompressor Strom', name: 'Strom', axis: 2, color: 7, dash: 'dashdotdot', unit: 'A' },
+    'compressor_pressure': { label: 'Kompressor Druck', name: 'Druck', axis: 2, color: 3, dash: 'dashdotdot', unit: 'bar' },
     'compressor_oil_temp': { label: 'Öl-Temp.', name: 'Öl-Temp.', axis: 0, color: 4, dash: 'dashdot', unit: '°C' },
     'compressor_motor_temp': { label: 'Motor-Temp.', name: 'Motor-Temp.', axis: 0, color: 6, dash: 'dashed', unit: '°C' },
     'compressor_inlet_temp': { label: 'Eintritt-Temp.', name: 'Eintritt-Temp.', axis: 0, color: 3, dash: 'longdash', unit: '°C' },
     'compressor_outlet_temp': { label: 'Austritt-Temp.', name: 'Austritt-Temp.', axis: 0, color: 2, dash: 'longdash', unit: '°C' },
-    'compressor_hours': { label: 'Betriebsstunden', name: 'Betriebsstunden', axis: 2, color: 1, dash: 'dashdotdot' },
+    'compressor_hours': { label: 'Betriebsstunden', name: 'Betriebsstunden', axis: 2, color: 1, dash: 'dashdotdot', unit: 'h' },
     'compressor_starts': { label: 'Anzahl Starts', name: 'Starts', axis: 2, color: 6, dash: 'dashdotdot' },
-    'compressor_power': { label: 'Leistungsaufnahme', name: 'Leistung', axis: 2, color: 1, dash: 'longdash' },
+    'compressor_power': { label: 'Leistungsaufnahme', name: 'Leistung', axis: 2, color: 1, dash: 'longdash', unit: 'W' },
     // Units that report the refrigerant pressures apart from the compressor, and its load in percent (#323)
     'hot_gas_pressure': { label: 'Hochdruck (bar)', name: 'Hochdruck', axis: 3, color: 1, dash: 'longdash', unit: 'bar' },
     'suction_gas_pressure': { label: 'Saugdruck (bar)', name: 'Saugdruck', axis: 3, color: 3, dash: 'longdash', unit: 'bar' },
@@ -186,22 +186,22 @@ const CHART_FIELDS = {
     'fan_1_speed': { label: 'Lüfter 2 (%)', name: 'Lüfter 2 %', axis: 0, color: 2, dash: 'dashdot', unit: '%' },
     // Brine pump, on air units without single fans likely the fan
     'primary_circuit_rotation': { label: 'Primärkreis (%)', name: 'Primärkreis %', axis: 0, color: 4, dash: 'dashed', unit: '%' },
-    'four_way_valve_target': { label: '4/3-Wege-Ventil soll', name: 'V soll', axis: 0, color: 6, dash: 'longdash' },
-    'four_way_valve_current': { label: '4/3-Wege-Ventil ist', name: 'V ist', axis: 0, color: 6, dash: 'dashdot' },
+    'four_way_valve_target': { label: '4/3-Wege-Ventil soll', name: 'V soll', axis: 0, color: 6, dash: 'longdash', unit: '%' },
+    'four_way_valve_current': { label: '4/3-Wege-Ventil ist', name: 'V ist', axis: 0, color: 6, dash: 'dashdot', unit: '%' },
 
     // Flow/Energy
-    'volumetric_flow': { label: 'Volumenstrom', name: 'Volumenstrom', axis: 2, color: 3, dash: 'dashdot' },
+    'volumetric_flow': { label: 'Volumenstrom', name: 'Volumenstrom', axis: 2, color: 3, dash: 'dashdot', unit: 'l/h' },
     'pressure_supply': { label: 'Anlagendruck', name: 'Anlagendruck (bar)', axis: 3, color: 2, dash: 'dashed', unit: 'bar' },
-    'thermal_power': { label: 'Thermische Leistung', name: 'Therm. Leistung', axis: 2, color: 8, dash: 'longdash' },
+    'thermal_power': { label: 'Thermische Leistung', name: 'Therm. Leistung', axis: 2, color: 8, dash: 'longdash', unit: 'kW' },
     'cop': { label: 'moment. Arbeitszahl (AZ)', name: 'AZ', axis: 2, color: 7, dash: 'longdash' },
 
     // Operating state
-    'burner_modulation': { label: 'Brenner Modulation', name: 'Brenner Mod.', axis: 2, color: 8, dash: 'dashdot' },
+    'burner_modulation': { label: 'Brenner Modulation', name: 'Brenner Mod.', axis: 2, color: 8, dash: 'dashdot', unit: '%' },
     'secondary_heat_generator_status': { label: 'Zusatzheizung', name: 'Zusatzheizung', axis: 1, color: 8, step: true },
     // Hybrid: share of the gas boiler at the mixing valve; gas burner counters, a step up shows it ran
     'secondary_heat_generator_mixer': { label: 'Mischer Gasanteil (%)', name: 'Mischer %', axis: 0, color: 8, dash: 'dashed', step: true, unit: '%' },
     'burner_starts': { label: 'Brenner Starts', name: 'Brenner Starts', axis: 2, color: 8, dash: 'dashdotdot', step: true },
-    'burner_hours': { label: 'Brenner Betriebsstunden', name: 'Brenner Std.', axis: 2, color: 8, dash: 'longdash', step: true },
+    'burner_hours': { label: 'Brenner Betriebsstunden', name: 'Brenner Std.', axis: 2, color: 8, dash: 'longdash', step: true, unit: 'h' },
     // Heating rod: running only where the device reports it, cumulative counters
     'heating_rod_active': { label: 'Heizstab läuft', name: 'Heizstab', axis: 1, color: 7, step: true },
     // The stages are relays of their own and may run at the same time; from the messages S.131-S.133 (#335)
@@ -209,7 +209,7 @@ const CHART_FIELDS = {
     'heating_rod_stage_2': { label: 'Heizstab Stufe 2', name: 'Heizstab St. 2', axis: 1, color: 8, dash: 'dashed', step: true, rodStage: '2' },
     'heating_rod_stage_3': { label: 'Heizstab Stufe 3', name: 'Heizstab St. 3', axis: 1, color: 3, dash: 'dotted', step: true, rodStage: '3' },
     'heating_rod_starts': { label: 'Heizstab Starts', name: 'Heizstab Starts', axis: 2, color: 7, dash: 'dashdotdot', step: true },
-    'heating_rod_hours': { label: 'Heizstab Betriebsstunden', name: 'Heizstab Std.', axis: 2, color: 7, dash: 'longdash', step: true },
+    'heating_rod_hours': { label: 'Heizstab Betriebsstunden', name: 'Heizstab Std.', axis: 2, color: 7, dash: 'longdash', step: true, unit: 'h' },
     // Gas boiler diagnosis counters: a step up is a new event
     'burner_fault_stops': { label: 'Brenner Störabschaltungen', name: 'Störabschaltungen', axis: 2, color: 3, step: true },
     'pressure_peaks': { label: 'Druckspitzen', name: 'Druckspitzen', axis: 2, color: 2, dash: 'dashed', step: true },
@@ -324,6 +324,36 @@ function chartFieldText(field, key) {
     const def = CHART_FIELDS[field];
     if (!def) return field;
     return typeof def[key] === 'function' ? def[key]() : def[key];
+}
+
+// Compressor speed: recorded as the device reports it, shown in U/min like on the rest of the page
+function compressorSpeedUnit() {
+    const speed = (window.currentKeyFeatures || {}).compressorSpeed;
+    switch (speed && speed.unit) {
+        case 'revolutionsPerSecond': return { unit: 'U/min', factor: 60 };
+        case 'revolutionsPerMinute': return { unit: 'U/min', factor: 1 };
+        case 'percent': return { unit: '%', factor: 1 };
+        default: return { unit: '', factor: 1 };
+    }
+}
+
+// What an axis shows, by unit
+const CHART_UNIT_NAMES = {
+    '°C': 'Temperatur', 'K': 'Spreizung', '%': 'Anteil', 'U/min': 'Drehzahl', 'W': 'Leistung', 'kW': 'Leistung',
+    'l/h': 'Durchfluss', 'A': 'Strom', 'bar': 'Druck', 'h': 'Stunden'
+};
+
+// Name of an axis from the series on it: "Drehzahl (U/min)" for a single unit, the units for several.
+// A single series without unit appears by its name.
+function chartAxisName(fields, separator) {
+    const units = [...new Set(fields.map(field => chartFieldText(field, 'unit') || ''))];
+    if (units.length === 1 && units[0]) {
+        return CHART_UNIT_NAMES[units[0]] ? CHART_UNIT_NAMES[units[0]] + separator + '(' + units[0] + ')' : units[0];
+    }
+    const unitless = fields.filter(field => !chartFieldText(field, 'unit'));
+    const parts = units.filter(Boolean).concat(unitless.length === 1 ? [chartFieldText(unitless[0], 'name')] : []);
+    // On the right two per line, the next axis is only 60 px away
+    return parts.map((part, i) => part + (i === parts.length - 1 ? '' : separator === '\n' && i % 2 ? ',\n' : ', ')).join('');
 }
 
 // Colour of a series as a value ECharts can use
@@ -1140,7 +1170,9 @@ function renderTemperatureChart(data) {
         const def = CHART_FIELDS[field];
         const name = chartFieldText(field, 'name');
         const color = chartFieldColor(def);
-        if (def.unit) unitOf[name] = def.unit;
+        const unit = chartFieldText(field, 'unit');
+        if (unit) unitOf[name] = unit;
+        const factor = field === 'compressor_speed' || field === 'compressor_speed_setpoint' ? compressorSpeedUnit().factor : 1;
 
         const seriesData = [];
         if (def.external) {
@@ -1174,7 +1206,7 @@ function renderTemperatureChart(data) {
                 numValue = value;
             } else {
                 if (typeof value === 'number') numericSeries.add(name);
-                numValue = value;
+                numValue = typeof value === 'number' ? value * factor : value;
             }
             // A point without value in a gap of the recording, so the line breaks there
             if (gapBefore.has(index)) seriesData.push([(timestamps[index - 1] + timestamps[index]) / 2, null]);
@@ -1208,10 +1240,16 @@ function renderTemperatureChart(data) {
     // Determine axis formatter based on time range
     const hours = parseTimeRange(currentTimeRange);
     const xAxisFormatter = hours <= 24 ? '{HH}:{mm}' : '{dd}.{MM}. {HH}:{mm}';
+    // Left axis: temperatures, spreads and percentages; hidden if all series belong to the right
+    const axis0Fields = shownFields.filter(f => CHART_FIELDS[f].axis === 0);
+    const axis2Fields = shownFields.filter(f => CHART_FIELDS[f].axis === 2);
+    const showLeftAxis = axis0Fields.length > 0 || shownFields.length === 0;
+    const leftUnits = [...new Set(axis0Fields.map(f => chartFieldText(f, 'unit') || ''))];
+    const leftPercent = leftUnits.length === 1 && leftUnits[0] === '%';
     // Only show the right-hand axes that have series
     const hasAxis1Fields = shownFields.some(f => CHART_FIELDS[f].axis === 1);
-    const hasAxis2Fields = shownFields.some(f => CHART_FIELDS[f].axis === 2);
-    const showPressureAxis = shownFields.includes('pressure_supply');
+    const hasAxis2Fields = axis2Fields.length > 0;
+    const showPressureAxis = shownFields.some(f => CHART_FIELDS[f].axis === 3);
     // Right axes stand side by side, 60 px apart. containLabel only makes room for the first one.
     const axis2Offset = hasAxis1Fields ? 60 : 0;
     const pressureOffset = axis2Offset + (hasAxis2Fields ? 60 : 0);
@@ -1283,7 +1321,7 @@ function renderTemperatureChart(data) {
             pageTextStyle: { color: ink.muted }
         },
         grid: {
-            left: 8,
+            left: showLeftAxis ? 16 : 28, // room for the name of the axis or half of the first time
             right: 12 + outerOffset,
             bottom: 72,
             top: 76,
@@ -1300,7 +1338,8 @@ function renderTemperatureChart(data) {
         yAxis: [
             {
                 type: 'value',
-                name: 'Temperatur (°C)',
+                show: showLeftAxis,
+                name: axis0Fields.length ? chartAxisName(axis0Fields, ' ') : 'Temperatur (°C)',
                 nameTextStyle: axisName,
                 position: 'left',
                 // Minimum and maximum variations according to the value of incoming
@@ -1309,11 +1348,13 @@ function renderTemperatureChart(data) {
                     return Math.floor(value.min - 0.2 * Math.abs(value.min));
                 },
                 max: function(value){
-                    return Math.ceil(1.1 * value.max);
+                    const max = Math.ceil(1.1 * value.max);
+                    return leftPercent && value.max <= 100 ? Math.min(100, max) : max;
                 },
                 axisLine,
                 splitLine,
-                axisLabel: { ...axisLabel, formatter: '{value} °C' }
+                // The unit at every number only if it holds for all series of the axis
+                axisLabel: { ...axisLabel, formatter: value => formatChartValue(value) + (leftUnits.length === 1 && leftUnits[0] ? ' ' + leftUnits[0] : '') }
             },
             {
                 type: 'value',
@@ -1336,11 +1377,12 @@ function renderTemperatureChart(data) {
             {
                 type: 'value',
                 show: hasAxis2Fields,
-                name: 'Leistung,\nDurchfluss',
+                name: chartAxisName(axis2Fields, '\n'),
                 nameTextStyle: axisName,
                 axisLine,
-                splitLine: { show: false },
-                axisLabel,
+                // The grid belongs to the left axis; without it to this one
+                splitLine: showLeftAxis ? { show: false } : splitLine,
+                axisLabel: { ...axisLabel, formatter: formatChartValue },
                 position: 'right',
                 // Dynamic Y-axis scaling based on value range
                 // For small values (<100, e.g. temperatures, compressor pressure, ...): 10% padding below, 10% above
@@ -1371,7 +1413,7 @@ function renderTemperatureChart(data) {
                     return Math.ceil((value.max + 0.5) * 10) / 10;
                 },
                 axisLine,
-                axisLabel,
+                axisLabel: { ...axisLabel, formatter: formatChartValue },
                 splitLine: {show: false},
                 offset: pressureOffset
             }
