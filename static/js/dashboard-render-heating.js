@@ -365,6 +365,10 @@
                     ${uiIcon('settings')}<span>Geräteeinstellungen</span>
                 </button>
             ` : '';
+            // Nothing saved for this device (new installation, lost accounts.json): the defaults apply unnoticed
+            const settingsHint = settingsButton && deviceSettings && deviceSettings.configured === false ? `
+                <p class="vc-hint hz-devicebar__hint">Für dieses Gerät sind noch keine Geräteeinstellungen gespeichert, es gelten die Standardwerte: Leistungskorrekturfaktor 1,00 und Strompreis 0,30 €/kWh. Sie wirken auf Arbeitszahl und Kosten. Nach dem Speichern verschwindet dieser Hinweis.</p>
+            ` : '';
 
             // Readouts are collected per instrument. Each entry renders itself in the size it is given:
             // the first one of an instrument becomes its leading value, the others follow smaller.
@@ -539,6 +543,7 @@
                     <div class="hz-devicebar__actions">
                         ${settingsButton}
                     </div>
+                    ${settingsHint}
                 </div>
                 ${renderStatusLamps(kf)}
                 ${instruments.trim() ? `<div class="vc-grid vc-grid--stretch hz-instruments">${instruments}</div>` : ''}

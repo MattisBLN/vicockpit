@@ -49,6 +49,8 @@
     margin-left: auto;
 }
 
+.hz-devicebar__hint { flex-basis: 100%; }
+
 .hz-instruments { --vc-grid-min: 240px; }
 
 /* The leading value of an instrument */

@@ -252,6 +252,8 @@
                 if (data.success) {
                     const deviceKey = `${installationId}_${deviceId}`;
                     window.deviceSettingsCache[deviceKey] = {
+                        // The factor is only missing as long as nothing has been saved for this device
+                        configured: data.compressorPowerCorrectionFactor !== undefined,
                         min: data.compressorRpmMin || 0,
                         max: data.compressorRpmMax || 0,
                         powerCorrectionFactor: data.compressorPowerCorrectionFactor || 1.0,
@@ -313,7 +315,8 @@
             }
 
             // Determine radio button state for spreizung and COP
-            const spreizungState = hasHotWaterBuffer === true ? 'ODU' : 'IDU';
+            // (never set: secondary circuit, as the calculation in vc-power.js assumes)
+            const spreizungState = hasHotWaterBuffer === false ? 'IDU' : 'ODU';
 
             // Format cyclesperdaystart for the date picker
             let cyclestart = "2025-01-01";
@@ -566,6 +569,7 @@
                     if (!window.deviceSettingsCache[deviceKey]) {
                         window.deviceSettingsCache[deviceKey] = {};
                     }
+                    window.deviceSettingsCache[deviceKey].configured = true;
                     window.deviceSettingsCache[deviceKey].min = rpmMin;
                     window.deviceSettingsCache[deviceKey].max = rpmMax;
                     window.deviceSettingsCache[deviceKey].powerCorrectionFactor = powerCorrectionFactor;

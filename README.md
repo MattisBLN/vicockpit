@@ -793,9 +793,25 @@ Die Seite **Heizung** zeigt alle Werte eines Geräts mit Live-Daten. Hat ein Hau
 - Vorlauftemperaturbegrenzung: 10-70°C in 1°C Schritten
 - Zeitpläne bearbeiten, mit Vorlagen und Kopieren auf andere Tage
 
-**Weitere Einstellungen:** Geräteeinstellungen (z.B. Strompreis für die Verbrauchsrechnung) und Hybrid Pro Control.
-
 Alle Änderungen werden sofort an die Viessmann API übermittelt; die Seite lädt danach die neuen Werte.
+
+#### Geräteeinstellungen (Wärmepumpen)
+
+Der Knopf **Geräteeinstellungen** steht auf der Seite **Heizung** oben rechts neben dem Gerätenamen. Diese Einstellungen gelten nur in ViCockpit und werden nicht an die Anlage geschickt. Solange nichts gespeichert ist, gelten die Standardwerte, und ein Hinweis unter dem Gerätenamen weist darauf hin.
+
+| Einstellung | Wirkung | Standard |
+|---|---|---|
+| Drehzahl Minimum und Maximum | Bereich, aus dem die Auslastung des Verdichters in Prozent berechnet wird | nicht gesetzt |
+| Leistungskorrekturfaktor | Die gemeldete elektrische Leistung wird damit multipliziert, z.B. nach dem Vergleich mit einem eigenen Stromzähler. Wirkt auf Leistung, Arbeitszahl und Verbrauch | 1,00 |
+| Strompreis | Kosten in der Verbrauchsstatistik | 0,30 €/kWh |
+| Temperaturbezeichnung für Primärkreis | Name des Werts: Lufteintritt oder Primärkreis-Vorlauf | automatisch |
+| Berechnung von Spreizung und Arbeitszahl | Vorlauf, mit dem gerechnet wird: Sekundärkreis der Außeneinheit (ODU) oder Heizkreis der Inneneinheit (IDU) | ODU |
+| Durchschnittliche Takte | Verdichterstarts je Tag seit dem Inbetriebnahmedatum | aus |
+| Anlagenschema | Anzeigen oder ausblenden, Art der Anlage | an, automatisch |
+| Zeitpläne | Zeitpläne für Warmwasser und Zirkulationspumpe anzeigen | an |
+| Verbrauchswerte der Anlage | Zählerstände und Summen aus der Viessmann-API anzeigen | an |
+
+Gespeichert wird zusammen mit den Konten: in der Datei `accounts.json`, bei den Desktop-Fassungen im Schlüsselbund des Systems. Nach einem Umzug oder einer Wiederherstellung ohne diese Daten gelten wieder die Standardwerte.
 
 ### Räume (SmartClimate)
 
